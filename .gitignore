@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+checkpoints/
+*.zip
+parallel_en_fr_corpus/
+tokenizer_en-*/
+tokenizer_fr-*/
+lab 3.pdf

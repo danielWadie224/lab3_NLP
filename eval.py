@@ -43,6 +43,9 @@ def beam_search_translate(
     bos_id = tok_en.bos_token_id
     eos_id = tok_en.eos_token_id
 
+    def norm_score(score: float, length: int) -> float:
+        return score / (length ** length_penalty if length_penalty > 0 else 1.0)
+
     # Each beam is (token_ids, cumulative_log_prob)
     active_beams: list[tuple[list[int], float]] = [([bos_id], 0.0)]
     completed: list[tuple[list[int], float]] = []
@@ -72,19 +75,20 @@ def beam_search_translate(
                 else:
                     candidates.append((new_seq, next_score))
 
-        if len(completed) >= beam_size:
-            break
-
         # Keep top beam_size active candidates by cumulative log-prob
         candidates.sort(key=lambda x: x[1], reverse=True)
         active_beams = candidates[:beam_size]
 
+        # Stop only when no active beam can beat the best completed beam
+        if completed and active_beams:
+            best_completed = max(norm_score(s, len(seq)) for seq, s in completed)
+            best_possible_active = norm_score(active_beams[0][1], max_len)
+            if best_completed >= best_possible_active:
+                break
+
     # Pick best sequence using length normalization: score / (length ** alpha)
     pool = completed if completed else active_beams
-    best_seq, _ = max(
-        pool,
-        key=lambda x: x[1] / (len(x[0]) ** length_penalty if length_penalty > 0 else 1.0),
-    )
+    best_seq, _ = max(pool, key=lambda x: norm_score(x[1], len(x[0])))
 
     text = detokenize(best_seq, tok_en)
     return text, best_seq

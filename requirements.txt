@@ -1,0 +1,7 @@
+torch
+numpy
+matplotlib
+sacrebleu
+datasets
+transformers
+jupyterlab

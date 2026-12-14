@@ -44,6 +44,8 @@ class MultiHeadAttention(nn.Module):
         key: torch.Tensor,
         value: torch.Tensor,
         mask: torch.Tensor | None = None,
+        return_attention: bool = True,
+        is_causal: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         B, L_q, _ = query.shape
 
@@ -63,4 +65,4 @@ class MultiHeadAttention(nn.Module):
         # Concatenate heads back to (B, L_q, hidden_size) and project
         context = context.transpose(1, 2).contiguous().view(B, L_q, self.hidden_size)
         output = self.w_o(context)
-        return output, attn_weights
+        return output, attn_weights if return_attention else None

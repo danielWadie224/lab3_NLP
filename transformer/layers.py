@@ -39,9 +39,11 @@ class EncoderLayer(nn.Module):
         self.dropout2 = nn.Dropout(dropout_prob)
 
     def forward(
-        self, x: torch.Tensor, src_mask: torch.Tensor | None = None
+        self, x: torch.Tensor, src_mask: torch.Tensor | None = None, return_attentions: bool = False
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        attn_out, self_attn_weights = self.self_attn(x, x, x, mask=src_mask)
+        attn_out, self_attn_weights = self.self_attn(
+            x, x, x, mask=src_mask, return_attention=return_attentions
+        )
         x = self.norm1(x + self.dropout1(attn_out))
 
         ffn_out = self.ffn(x)
@@ -77,11 +79,16 @@ class DecoderLayer(nn.Module):
         enc_out: torch.Tensor,
         tgt_mask: torch.Tensor | None = None,
         src_mask: torch.Tensor | None = None,
+        return_attentions: bool = False,
     ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
-        self_out, self_attn_weights = self.self_attn(x, x, x, mask=tgt_mask)
+        self_out, self_attn_weights = self.self_attn(
+            x, x, x, mask=tgt_mask, return_attention=return_attentions, is_causal=True
+        )
         x = self.norm1(x + self.dropout1(self_out))
 
-        cross_out, cross_attn_weights = self.cross_attn(x, enc_out, enc_out, mask=src_mask)
+        cross_out, cross_attn_weights = self.cross_attn(
+            x, enc_out, enc_out, mask=src_mask, return_attention=return_attentions
+        )
         x = self.norm2(x + self.dropout2(cross_out))
 
         ffn_out = self.ffn(x)

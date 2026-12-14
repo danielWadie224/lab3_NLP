@@ -58,7 +58,7 @@ class Transformer(nn.Module):
         self.output_proj.weight = self.tgt_embedding.token_emb.weight
 
     def encode(
-        self, src: torch.Tensor, src_mask: torch.Tensor | None = None
+        self, src: torch.Tensor, src_mask: torch.Tensor | None = None, return_attentions: bool = False
     ) -> tuple[torch.Tensor, list[torch.Tensor]]:
         if src_mask is None:
             src_mask = make_pad_mask(src, self.src_pad_id)
@@ -66,7 +66,7 @@ class Transformer(nn.Module):
         x = self.src_embedding(src)
         enc_attns = []
         for layer in self.encoder_layers:
-            x, attn = layer(x, src_mask=src_mask)
+            x, attn = layer(x, src_mask=src_mask, return_attentions=return_attentions)
             enc_attns.append(attn)
         return x, enc_attns
 
@@ -76,6 +76,7 @@ class Transformer(nn.Module):
         enc_out: torch.Tensor,
         tgt_mask: torch.Tensor | None = None,
         src_mask: torch.Tensor | None = None,
+        return_attentions: bool = False,
     ) -> tuple[torch.Tensor, list[torch.Tensor], list[torch.Tensor]]:
         if tgt_mask is None:
             tgt_mask = make_causal_mask(tgt_in, self.tgt_pad_id)
@@ -84,7 +85,10 @@ class Transformer(nn.Module):
         dec_self_attns = []
         dec_cross_attns = []
         for layer in self.decoder_layers:
-            x, self_attn, cross_attn = layer(x, enc_out, tgt_mask=tgt_mask, src_mask=src_mask)
+            x, self_attn, cross_attn = layer(
+                x, enc_out, tgt_mask=tgt_mask, src_mask=src_mask,
+                return_attentions=return_attentions,
+            )
             dec_self_attns.append(self_attn)
             dec_cross_attns.append(cross_attn)
 
@@ -100,9 +104,12 @@ class Transformer(nn.Module):
         src_mask = make_pad_mask(src, self.src_pad_id)
         tgt_mask = make_causal_mask(tgt_in, self.tgt_pad_id)
 
-        enc_out, enc_attns = self.encode(src, src_mask=src_mask)
+        enc_out, enc_attns = self.encode(
+            src, src_mask=src_mask, return_attentions=return_attentions
+        )
         logits, dec_self_attns, dec_cross_attns = self.decode(
-            tgt_in, enc_out, tgt_mask=tgt_mask, src_mask=src_mask
+            tgt_in, enc_out, tgt_mask=tgt_mask, src_mask=src_mask,
+            return_attentions=return_attentions,
         )
 
         if return_attentions:

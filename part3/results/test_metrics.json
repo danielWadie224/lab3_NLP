@@ -1,0 +1,35 @@
+{
+  "experiment": "experiment-b",
+  "run_id": "run-20261213-203253-921222006",
+  "checkpoint": "checkpoints/part3/experiment-b/run-20261213-203253-921222006/best.pt",
+  "checkpoint_sha256": "f6f593e8527789737eacb0c7407768d56e7b2147eb3b9eea1b5bfca20b40b2ef",
+  "epoch": 8,
+  "validation_bleu": 55.99477616685591,
+  "test_bleu": 55.48097173878065,
+  "test_examples": 486,
+  "beam_width": 4,
+  "length_penalty": 0.6,
+  "max_sequence_length": 32,
+  "sacrebleu_tokenizer": "13a",
+  "evaluation_seconds": 10.565242386001046,
+  "examples": [
+    {
+      "text_en": "i m trustworthy .",
+      "text_fr": "on peut me faire confiance .",
+      "prediction": "i m going to miss this confident .",
+      "attention": "attention-test-1.png"
+    },
+    {
+      "text_en": "i m not miserable .",
+      "text_fr": "je ne suis pas malheureux .",
+      "prediction": "i m not mis .",
+      "attention": "attention-test-2.png"
+    },
+    {
+      "text_en": "i m going to take my car .",
+      "text_fr": "je vais prendre ma voiture .",
+      "prediction": "i m going to my car .",
+      "attention": "attention-test-3.png"
+    }
+  ]
+}
